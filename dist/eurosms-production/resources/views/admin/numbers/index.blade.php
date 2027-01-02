@@ -1,0 +1,8 @@
+@extends('admin.layout')
+@section('title','Phone numbers')
+@section('content')
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px"><h1>Phone numbers</h1><a class="btn" href="{{ route('admin.numbers.create') }}">Add number</a></div>
+@if(session('success'))<div class="card" style="margin-bottom:16px;color:#067647">{{ session('success') }}</div>@endif
+<form method="GET" style="display:flex;gap:10px;margin-bottom:16px"><input name="search" value="{{ request('search') }}" placeholder="Search number" style="padding:10px;border:1px solid #d0d5dd;border-radius:8px"><select name="country_id" style="padding:10px;border:1px solid #d0d5dd;border-radius:8px"><option value="">All countries</option>@foreach($countries as $country)<option value="{{ $country->id }}" {{ request('country_id')==$country->id?'selected':'' }}>{{ $country->name }}</option>@endforeach</select><button class="btn">Filter</button></form>
+<div class="panel"><table class="table"><thead><tr><th>Number</th><th>Country</th><th>Status</th><th>Featured</th><th>Actions</th></tr></thead><tbody>@forelse($numbers as $number)<tr><td>{{ $number->phone_number }}</td><td>{{ $number->country->name }}</td><td>{{ ucfirst($number->status) }}</td><td>{{ $number->is_featured?'Yes':'No' }}</td><td><a href="{{ route('admin.numbers.edit',$number) }}">Edit</a> <form method="POST" action="{{ route('admin.numbers.destroy',$number) }}" style="display:inline" onsubmit="return confirm('Delete number?')">@csrf @method('DELETE')<button class="logout">Delete</button></form></td></tr>@empty<tr><td colspan="5" class="empty">No numbers found.</td></tr>@endforelse</tbody></table></div><div style="margin-top:16px">{{ $numbers->links() }}</div>
+@endsection
